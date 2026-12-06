@@ -14,14 +14,29 @@ Core's `actionGroup()` already passes `groups` — `findOptionGroupList()`, in d
 debug-only and disabled-add-on groups filtered as the group menu filters them — so the add-on adds
 nothing to the query. `Listener::optionControllerPostDispatch()` answers `controller_post_dispatch`,
 and for a `View` reply on the `option_list` template sets `hampelAdminOptionsNav` from
-`Helper\Neighbours::buttons()`. Anything else passes through.
+`Helper\Neighbours::buttonGroups()`. Anything else passes through.
 
 **Both the simple-mode and the advanced-mode answer are computed, because the mode is switched in
 the browser without a reload.** Core hides advanced groups with the `acp--advanced` class and shows
-simple-only content with `acp--simple`; `buttons()` returns one unclassed button where the two
-modes agree and one of each class where they differ, so core's CSS picks the right one. Do not
-replace this with a server-side check of `$xf.visitor.Admin.advanced` — that is only true at render
-time.
+simple-only content with `acp--simple`; `buttonGroups()` returns one unclassed button group
+where the two modes agree and one of each class where they differ, so core's CSS picks the right
+one. Do not replace this with a server-side check of `$xf.visitor.Admin.advanced` — that is only
+true at render time.
+
+## The buttons are core's `button--link` in a `buttonGroup`, so the master style styles them
+
+**The admin area always renders with the master style's properties** (`style.fallback` in
+`XF\Admin\App::preRender()`), never a forum style, and on 2.3 its colour properties compile to CSS
+variables that the admin's light or dark variation switches. Core's classes follow both, which is
+why the look is chosen from them rather than written: `button--link` is the quieter outlined
+button, distinct from the default Add option and Edit group and from the primary Save, and
+`buttonGroup` joins Previous and Next into one control. Both exist on 2.2 and 2.3. Simon chose the
+pair on 2026-12-06. Any rule the add-on does add uses `@xf-` properties, never a literal colour.
+
+**Where the modes disagree there is a whole button group per mode, not a hidden button inside one.**
+Core rounds a group's outer corners by `:first-child` and `:last-child`, which a hidden button still
+occupies, so a mode's group must contain only its own buttons. A neighbour both modes share is
+therefore repeated in each group.
 
 ## The listener is registered twice, and that is deliberate
 
@@ -38,7 +53,7 @@ the one page whichever does. Drop the 2.2 registration only alongside a raised X
 | `hampel_adminoptionsnav_option_list_top` | `option_list` | includes the buttons after core's page actions, with their tooltips placed below |
 | `hampel_adminoptionsnav_option_list_pass` | `option_list` | passes `hampelAdminOptionsNav` to the `option_form_block` macro |
 | `hampel_adminoptionsnav_option_macros_arg` | `option_macros` | declares that argument on the macro, defaulting to empty |
-| `hampel_adminoptionsnav_option_macros_submit` | `option_macros` | adds the buttons to the macro's sticky save row as `<xf:html>`, in a span the add-on's CSS floats right |
+| `hampel_adminoptionsnav_option_macros_submit` | `option_macros` | adds the buttons to the macro's sticky save row as `<xf:html>`, in a div the add-on's CSS floats right |
 
 All of them render `hampel_adminoptionsnav_buttons`, which renders nothing without the listener's
 param.
@@ -56,10 +71,10 @@ bottom of the window on a long page, so the buttons are always visible. `<xf:sub
 2.3 alike.
 
 **They float right because core lays that row out as a block, not flexbox.** The `<xf:html>` wraps
-them in `span.hampelAdminOptionsNav-end`, and `hampel_adminoptionsnav.less` — pulled in with
-`<xf:css>` only when there are buttons — floats it. Below `@xf-formResponsive` core centres the
-Save button, so the float is dropped there and the buttons centre with it. The top buttons are not
-wrapped and are unaffected.
+them in `div.hampelAdminOptionsNav-end` — a `div`, because it holds the `buttonGroup` `div` — and
+`hampel_adminoptionsnav.less`, pulled in with `<xf:css>` only when there are buttons, floats it.
+Below `@xf-formResponsive` core centres the Save button, so the wrapper becomes an unfloated
+`inline-block` there and centres beside it. The top buttons are not wrapped and are unaffected.
 
 **A macro sees only its arguments, not the calling template's params**, which is why the param is
 passed and declared rather than read. The macro is shared with other admin pages — notices,
@@ -71,7 +86,7 @@ The `option_macros` finds are regexes because the two versions differ: the macro
 submit pattern requires `</xf:foreach>` then `</div>` before the row, which only
 `option_form_block`'s has; `option_form`'s follows the `</xf:foreach>` directly.
 
-## Keyboard shortcuts use core's `data-xf-key`, on one button each way
+## Keyboard shortcuts use core's `data-xf-key`, on one button group
 
 `[` and `]` are `data-xf-key` attributes on the buttons, so there is no JavaScript of our own:
 core's `XF.KeyboardShortcuts` registers them on page activation on 2.2 and 2.3 alike. The keys are
@@ -80,10 +95,10 @@ the phrases `hampel_adminoptionsnav_shortcut_previous` and `_next`, as core's ow
 
 **Core keeps one element per key — the last registered — and clicks it whether or not it is
 visible**, so the hidden mode's button must not carry the key or the shortcut goes to a group the
-admin cannot see. `Neighbours::buttons()` therefore marks exactly one button each way as the
+admin cannot see. `Neighbours::buttonGroups()` therefore marks exactly one group as the
 `shortcut`, for the mode the visitor is in when the page renders, and the template emits the
-attribute only on that one; XF drops an attribute whose value is empty. The top and save-row copies
-both carry it and point at the same group, so which registers last does not matter.
+attribute only on that group's buttons; XF drops an attribute whose value is empty. The top and
+save-row copies both carry it and point at the same group, so which registers last does not matter.
 
 **Two limits follow, and both were accepted rather than fixed with JavaScript:**
 

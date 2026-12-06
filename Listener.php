@@ -36,7 +36,7 @@ class Listener
 		$admin = \XF::visitor()->Admin;
 		$advancedMode = $admin ? $admin->advanced : false;
 
-		$reply->setParam('hampelAdminOptionsNav', Neighbours::buttons($groups, $group->group_id, $advancedMode));
+		$reply->setParam('hampelAdminOptionsNav', Neighbours::buttonGroups($groups, $group->group_id, $advancedMode));
 	}
 
 	/**

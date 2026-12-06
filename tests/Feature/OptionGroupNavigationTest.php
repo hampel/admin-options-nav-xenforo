@@ -20,7 +20,13 @@ class OptionGroupNavigationTest extends TestCase
 		$groups = $this->groupList();
 		$this->assertGreaterThan(2, count($groups), 'needs at least three option groups');
 
-		[$previous, $current, $next] = array_slice($groups, 1, 3);
+		// the administrator is in simple mode, so the shortcuts lead to the nearest simple groups
+		$index = 2;
+		$current = $groups[$index];
+		$previous = $this->nearestSimple($groups, $index, -1);
+		$next = $this->nearestSimple($groups, $index, 1);
+		$this->assertNotNull($previous, 'needs a simple group before the third');
+		$this->assertNotNull($next, 'needs a simple group after the third');
 
 		$this->actingAsAdministrator(['option' => true]);
 		$reply = $this->dispatch("options/groups/{$current->group_id}/", 'admin');
@@ -29,50 +35,36 @@ class OptionGroupNavigationTest extends TestCase
 		$this->assertIsArray($this->replyParam($reply, 'hampelAdminOptionsNav'));
 
 		$html = $this->renderReplyPage($reply);
+		$buttons = $this->navButtons($html);
 
-		// each neighbour is a button twice: once beside the page actions, once in the sticky save
-		// row; the group menu in the page heading links every group too, but not as a button
-		$this->assertSame(2, substr_count($html, $this->buttonHref($previous)));
-		$this->assertSame(2, substr_count($html, $this->buttonHref($next)));
+		// core's own classes, so the master style and its dark variation style them
+		// one or two at the top, the same again in the save row: two where the modes disagree
+		$buttonGroups = preg_match_all('#<div [^>]*class="buttonGroup\\b#', $html);
+		$this->assertContains($buttonGroups, [2, 4], 'the same button groups at the top and in the save row');
+		foreach ($buttons AS $button)
+		{
+			$this->assertStringContainsString('button--link', $button);
+		}
 
-		$saveRow = preg_match('#<div class="formSubmitRow-controls">(.*?)</div>#s', $html, $match)
-			? $match[1]
-			: '';
-		$this->assertStringContainsString($this->buttonHref($previous), $saveRow);
-		$this->assertStringContainsString($this->buttonHref($next), $saveRow);
-
-		// the keyboard shortcuts are on those buttons, top and bottom; the admin is in simple mode,
-		// and if a neighbour is advanced the shortcut goes to the nearest simple group instead
+		// one shortcut each way, on the top copy and the save-row copy, leading where simple mode goes
 		$this->assertSame(2, substr_count($html, 'data-xf-key="['));
 		$this->assertSame(2, substr_count($html, 'data-xf-key="]'));
-		if (!$previous->advanced)
-		{
-			$this->assertSame(2, preg_match_all(
-				'#<a [^>]*href="' . preg_quote($this->href($previous), '#') . '"[^>]*data-xf-key="\[#', $html
-			));
-		}
-		if (!$next->advanced)
-		{
-			$this->assertSame(2, preg_match_all(
-				'#<a [^>]*href="' . preg_quote($this->href($next), '#') . '"[^>]*data-xf-key="\]#', $html
-			));
-		}
-
-		// the top buttons put their tooltip below them, where the sticky admin header cannot cover it;
-		// the save row's keep core's default of above
-		foreach ([$previous, $next] AS $neighbour)
-		{
-			$this->assertSame(1, preg_match_all(
-				'#<a [^>]*href="' . preg_quote($this->href($neighbour), '#') . '"[^>]*data-placement="bottom"#', $html
-			));
-		}
-
-		// in the save row they sit in the wrapper the add-on's CSS floats to the right
-		$this->assertSame(1, substr_count($html, 'class="hampelAdminOptionsNav-end"'));
-		$this->assertStringContainsString('class="hampelAdminOptionsNav-end"', $saveRow);
-		$this->assertStringNotContainsString('data-placement', $saveRow);
+		$this->assertSame(2, $this->countButtons($buttons, $previous, 'data-xf-key="['));
+		$this->assertSame(2, $this->countButtons($buttons, $next, 'data-xf-key="]'));
 		$this->assertSee($html, \XF::phrase('hampel_adminoptionsnav_previous')->render());
 		$this->assertSee($html, \XF::phrase('hampel_adminoptionsnav_next')->render());
+
+		// half the buttons are at the top, with their tooltips below them, where the sticky admin
+		// header cannot cover them; the save row's keep core's default of above
+		$this->assertSame(count($buttons) / 2, $this->countButtons($buttons, null, 'data-placement="bottom"'));
+
+		// the save row holds the other half, in the wrapper the add-on's CSS floats to the right
+		$this->assertSame(1, substr_count($html, 'class="hampelAdminOptionsNav-end"'));
+		$saveRow = $this->saveRow($html);
+		$this->assertStringContainsString('class="hampelAdminOptionsNav-end"', $saveRow);
+		$this->assertSame(count($buttons) / 2, count($this->navButtons($saveRow)));
+		$this->assertStringNotContainsString('data-placement', $saveRow);
+
 		$this->assertNoTemplateErrors();
 	}
 
@@ -127,9 +119,61 @@ class OptionGroupNavigationTest extends TestCase
 		return $groups;
 	}
 
-	private function buttonHref(OptionGroup $group): string
+	/**
+	 * @param list<OptionGroup> $groups
+	 */
+	private function nearestSimple(array $groups, int $index, int $step): ?OptionGroup
 	{
-		return 'href="' . $this->href($group) . '" class="button';
+		for ($i = $index + $step; isset($groups[$i]); $i += $step)
+		{
+			if (!$groups[$i]->advanced)
+			{
+				return $groups[$i];
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Every previous or next button in the HTML, as its opening tag.
+	 *
+	 * @return list<string>
+	 */
+	private function navButtons(string $html): array
+	{
+		preg_match_all('#<a [^>]*>(?=<i class="[^"]*fa-chevron-(?:left|right))#', $html, $matches);
+
+		return $matches[0];
+	}
+
+	/**
+	 * @param list<string> $buttons
+	 */
+	private function countButtons(array $buttons, ?OptionGroup $group, string $attribute): int
+	{
+		$count = 0;
+		foreach ($buttons AS $button)
+		{
+			if (($group === null || str_contains($button, 'href="' . $this->href($group) . '"'))
+				&& str_contains($button, $attribute))
+			{
+				$count++;
+			}
+		}
+
+		return $count;
+	}
+
+	private function saveRow(string $html): string
+	{
+		$start = strpos($html, 'formSubmitRow-controls');
+		$this->assertIsInt($start, 'the page has a save row');
+
+		$end = strpos($html, '</dl>', $start);
+		$this->assertIsInt($end);
+
+		return substr($html, $start, $end - $start);
 	}
 
 	private function href(OptionGroup $group): string

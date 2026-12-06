@@ -12,13 +12,13 @@ use XF\Entity\OptionGroup;
  */
 class NeighboursTest extends TestCase
 {
-	public function test_a_middle_group_has_one_button_each_way(): void
+	public function test_a_middle_group_has_one_button_group_with_both_neighbours(): void
 	{
 		$groups = $this->makeGroups(['a' => false, 'b' => false, 'c' => false]);
 
 		$this->assertSame(
-			['prev' => [['a', '']], 'next' => [['c', '']]],
-			$this->summarise(Neighbours::buttons($groups, 'b'))
+			[['', true, 'a', 'c']],
+			$this->summarise(Neighbours::buttonGroups($groups, 'b'))
 		);
 	}
 
@@ -26,30 +26,63 @@ class NeighboursTest extends TestCase
 	{
 		$groups = $this->makeGroups(['a' => false, 'b' => false]);
 
-		$this->assertSame(['prev' => [], 'next' => [['b', '']]], $this->summarise(Neighbours::buttons($groups, 'a')));
-		$this->assertSame(['prev' => [['a', '']], 'next' => []], $this->summarise(Neighbours::buttons($groups, 'b')));
+		$this->assertSame([['', true, null, 'b']], $this->summarise(Neighbours::buttonGroups($groups, 'a')));
+		$this->assertSame([['', true, 'a', null]], $this->summarise(Neighbours::buttonGroups($groups, 'b')));
 	}
 
-	public function test_an_advanced_neighbour_is_skipped_in_simple_mode_only(): void
+	public function test_the_only_group_has_no_buttons(): void
+	{
+		$groups = $this->makeGroups(['a' => false]);
+
+		$this->assertSame([], Neighbours::buttonGroups($groups, 'a'));
+	}
+
+	public function test_where_the_modes_differ_each_has_a_whole_group_of_its_own(): void
 	{
 		$groups = $this->makeGroups(['a' => false, 'b' => true, 'c' => false, 'd' => true, 'e' => false]);
 
 		$this->assertSame(
 			[
-				'prev' => [['a', 'acp--simple'], ['b', 'acp--advanced']],
-				'next' => [['e', 'acp--simple'], ['d', 'acp--advanced']],
+				['acp--simple', true, 'a', 'e'],
+				['acp--advanced', false, 'b', 'd'],
 			],
-			$this->summarise(Neighbours::buttons($groups, 'c'))
+			$this->summarise(Neighbours::buttonGroups($groups, 'c', false))
 		);
 	}
 
-	public function test_simple_mode_has_no_button_where_only_advanced_groups_remain(): void
+	public function test_a_neighbour_the_modes_share_is_repeated_in_both_groups(): void
+	{
+		$groups = $this->makeGroups(['a' => false, 'b' => false, 'c' => true, 'd' => false]);
+
+		$this->assertSame(
+			[
+				['acp--simple', true, 'a', 'd'],
+				['acp--advanced', false, 'a', 'c'],
+			],
+			$this->summarise(Neighbours::buttonGroups($groups, 'b', false))
+		);
+	}
+
+	public function test_the_shortcut_follows_the_mode_the_page_is_rendered_in(): void
+	{
+		$groups = $this->makeGroups(['a' => false, 'b' => true, 'c' => false]);
+
+		$this->assertSame(
+			[
+				['acp--simple', false, null, 'c'],
+				['acp--advanced', true, null, 'b'],
+			],
+			$this->summarise(Neighbours::buttonGroups($groups, 'a', true))
+		);
+	}
+
+	public function test_simple_mode_has_no_group_where_only_advanced_groups_remain(): void
 	{
 		$groups = $this->makeGroups(['a' => false, 'b' => true]);
 
 		$this->assertSame(
-			['prev' => [], 'next' => [['b', 'acp--advanced']]],
-			$this->summarise(Neighbours::buttons($groups, 'a'))
+			[['acp--advanced', false, null, 'b']],
+			$this->summarise(Neighbours::buttonGroups($groups, 'a', false))
 		);
 	}
 
@@ -58,75 +91,16 @@ class NeighboursTest extends TestCase
 		$groups = $this->makeGroups(['a' => false, 'b' => true, 'c' => false]);
 
 		$this->assertSame(
-			['prev' => [['a', '']], 'next' => [['c', '']]],
-			$this->summarise(Neighbours::buttons($groups, 'b'))
+			[['', true, 'a', 'c']],
+			$this->summarise(Neighbours::buttonGroups($groups, 'b'))
 		);
-	}
-
-	public function test_a_button_both_modes_share_is_the_shortcut_in_either_mode(): void
-	{
-		$groups = $this->makeGroups(['a' => false, 'b' => false, 'c' => false]);
-
-		foreach ([false, true] AS $advancedMode)
-		{
-			$this->assertSame(
-				['prev' => ['a'], 'next' => ['c']],
-				$this->shortcuts(Neighbours::buttons($groups, 'b', $advancedMode))
-			);
-		}
-	}
-
-	public function test_the_shortcut_follows_the_mode_where_the_modes_differ(): void
-	{
-		$groups = $this->makeGroups(['a' => false, 'b' => true, 'c' => false, 'd' => true, 'e' => false]);
-
-		$this->assertSame(
-			['prev' => ['a'], 'next' => ['e']],
-			$this->shortcuts(Neighbours::buttons($groups, 'c', false))
-		);
-		$this->assertSame(
-			['prev' => ['b'], 'next' => ['d']],
-			$this->shortcuts(Neighbours::buttons($groups, 'c', true))
-		);
-	}
-
-	public function test_simple_mode_has_no_shortcut_where_only_advanced_groups_remain(): void
-	{
-		$groups = $this->makeGroups(['a' => false, 'b' => true]);
-
-		$this->assertSame(['prev' => [], 'next' => []], $this->shortcuts(Neighbours::buttons($groups, 'a', false)));
-		$this->assertSame(['prev' => [], 'next' => ['b']], $this->shortcuts(Neighbours::buttons($groups, 'a', true)));
 	}
 
 	public function test_a_group_not_in_the_list_gets_no_buttons(): void
 	{
 		$groups = $this->makeGroups(['a' => false, 'b' => false]);
 
-		$this->assertSame(['prev' => [], 'next' => []], Neighbours::buttons($groups, 'missing'));
-	}
-
-	/**
-	 * The ids of the buttons marked as the shortcut, each way.
-	 *
-	 * @param array{prev: list<array{group: OptionGroup, class: string, shortcut: bool}>, next: list<array{group: OptionGroup, class: string, shortcut: bool}>} $buttons
-	 *
-	 * @return array{prev: list<string>, next: list<string>}
-	 */
-	private function shortcuts(array $buttons): array
-	{
-		$ids = ['prev' => [], 'next' => []];
-		foreach ($buttons AS $direction => $list)
-		{
-			foreach ($list AS $button)
-			{
-				if ($button['shortcut'])
-				{
-					$ids[$direction][] = $button['group']->group_id;
-				}
-			}
-		}
-
-		return $ids;
+		$this->assertSame([], Neighbours::buttonGroups($groups, 'missing'));
 	}
 
 	/**
@@ -150,19 +124,23 @@ class NeighboursTest extends TestCase
 	}
 
 	/**
-	 * @param array{prev: list<array{group: OptionGroup, class: string, shortcut: bool}>, next: list<array{group: OptionGroup, class: string, shortcut: bool}>} $buttons
+	 * Each button group as [class, shortcut, previous id, next id].
 	 *
-	 * @return array{prev: list<array{string, string}>, next: list<array{string, string}>}
+	 * @param list<array{class: string, shortcut: bool, prev: OptionGroup|null, next: OptionGroup|null}> $buttonGroups
+	 *
+	 * @return list<array{string, bool, string|null, string|null}>
 	 */
-	private function summarise(array $buttons): array
+	private function summarise(array $buttonGroups): array
 	{
-		$summary = ['prev' => [], 'next' => []];
-		foreach ($buttons AS $direction => $list)
+		$summary = [];
+		foreach ($buttonGroups AS $buttonGroup)
 		{
-			foreach ($list AS $button)
-			{
-				$summary[$direction][] = [$button['group']->group_id, $button['class']];
-			}
+			$summary[] = [
+				$buttonGroup['class'],
+				$buttonGroup['shortcut'],
+				$buttonGroup['prev'] ? $buttonGroup['prev']->group_id : null,
+				$buttonGroup['next'] ? $buttonGroup['next']->group_id : null,
+			];
 		}
 
 		return $summary;
