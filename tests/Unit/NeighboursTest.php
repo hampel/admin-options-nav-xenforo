@@ -63,11 +63,70 @@ class NeighboursTest extends TestCase
 		);
 	}
 
+	public function test_a_button_both_modes_share_is_the_shortcut_in_either_mode(): void
+	{
+		$groups = $this->makeGroups(['a' => false, 'b' => false, 'c' => false]);
+
+		foreach ([false, true] AS $advancedMode)
+		{
+			$this->assertSame(
+				['prev' => ['a'], 'next' => ['c']],
+				$this->shortcuts(Neighbours::buttons($groups, 'b', $advancedMode))
+			);
+		}
+	}
+
+	public function test_the_shortcut_follows_the_mode_where_the_modes_differ(): void
+	{
+		$groups = $this->makeGroups(['a' => false, 'b' => true, 'c' => false, 'd' => true, 'e' => false]);
+
+		$this->assertSame(
+			['prev' => ['a'], 'next' => ['e']],
+			$this->shortcuts(Neighbours::buttons($groups, 'c', false))
+		);
+		$this->assertSame(
+			['prev' => ['b'], 'next' => ['d']],
+			$this->shortcuts(Neighbours::buttons($groups, 'c', true))
+		);
+	}
+
+	public function test_simple_mode_has_no_shortcut_where_only_advanced_groups_remain(): void
+	{
+		$groups = $this->makeGroups(['a' => false, 'b' => true]);
+
+		$this->assertSame(['prev' => [], 'next' => []], $this->shortcuts(Neighbours::buttons($groups, 'a', false)));
+		$this->assertSame(['prev' => [], 'next' => ['b']], $this->shortcuts(Neighbours::buttons($groups, 'a', true)));
+	}
+
 	public function test_a_group_not_in_the_list_gets_no_buttons(): void
 	{
 		$groups = $this->makeGroups(['a' => false, 'b' => false]);
 
 		$this->assertSame(['prev' => [], 'next' => []], Neighbours::buttons($groups, 'missing'));
+	}
+
+	/**
+	 * The ids of the buttons marked as the shortcut, each way.
+	 *
+	 * @param array{prev: list<array{group: OptionGroup, class: string, shortcut: bool}>, next: list<array{group: OptionGroup, class: string, shortcut: bool}>} $buttons
+	 *
+	 * @return array{prev: list<string>, next: list<string>}
+	 */
+	private function shortcuts(array $buttons): array
+	{
+		$ids = ['prev' => [], 'next' => []];
+		foreach ($buttons AS $direction => $list)
+		{
+			foreach ($list AS $button)
+			{
+				if ($button['shortcut'])
+				{
+					$ids[$direction][] = $button['group']->group_id;
+				}
+			}
+		}
+
+		return $ids;
 	}
 
 	/**
@@ -91,7 +150,7 @@ class NeighboursTest extends TestCase
 	}
 
 	/**
-	 * @param array{prev: list<array{group: OptionGroup, class: string}>, next: list<array{group: OptionGroup, class: string}>} $buttons
+	 * @param array{prev: list<array{group: OptionGroup, class: string, shortcut: bool}>, next: list<array{group: OptionGroup, class: string, shortcut: bool}>} $buttons
 	 *
 	 * @return array{prev: list<array{string, string}>, next: list<array{string, string}>}
 	 */

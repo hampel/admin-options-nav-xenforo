@@ -41,6 +41,23 @@ class OptionGroupNavigationTest extends TestCase
 		$this->assertStringContainsString($this->buttonHref($previous), $saveRow);
 		$this->assertStringContainsString($this->buttonHref($next), $saveRow);
 
+		// the keyboard shortcuts are on those buttons, top and bottom; the admin is in simple mode,
+		// and if a neighbour is advanced the shortcut goes to the nearest simple group instead
+		$this->assertSame(2, substr_count($html, 'data-xf-key="['));
+		$this->assertSame(2, substr_count($html, 'data-xf-key="]'));
+		if (!$previous->advanced)
+		{
+			$this->assertSame(2, preg_match_all(
+				'#<a [^>]*href="' . preg_quote($this->href($previous), '#') . '"[^>]*data-xf-key="\[#', $html
+			));
+		}
+		if (!$next->advanced)
+		{
+			$this->assertSame(2, preg_match_all(
+				'#<a [^>]*href="' . preg_quote($this->href($next), '#') . '"[^>]*data-xf-key="\]#', $html
+			));
+		}
+
 		// in the save row they sit in the wrapper the add-on's CSS floats to the right
 		$this->assertSame(1, substr_count($html, 'class="hampelAdminOptionsNav-end"'));
 		$this->assertStringContainsString('class="hampelAdminOptionsNav-end"', $saveRow);
@@ -102,8 +119,11 @@ class OptionGroupNavigationTest extends TestCase
 
 	private function buttonHref(OptionGroup $group): string
 	{
-		$href = htmlspecialchars($this->app()->router('admin')->buildLink('options/groups', $group));
+		return 'href="' . $this->href($group) . '" class="button';
+	}
 
-		return 'href="' . $href . '" class="button';
+	private function href(OptionGroup $group): string
+	{
+		return htmlspecialchars($this->app()->router('admin')->buildLink('options/groups', $group));
 	}
 }

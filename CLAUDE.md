@@ -64,6 +64,27 @@ The `option_macros` finds are regexes because the two versions differ: the macro
 submit pattern requires `</xf:foreach>` then `</div>` before the row, which only
 `option_form_block`'s has; `option_form`'s follows the `</xf:foreach>` directly.
 
+## Keyboard shortcuts use core's `data-xf-key`, on one button each way
+
+`[` and `]` are `data-xf-key` attributes on the buttons, so there is no JavaScript of our own:
+core's `XF.KeyboardShortcuts` registers them on page activation on 2.2 and 2.3 alike. The keys are the
+phrases `hampel_adminoptionsnav_shortcut_previous` and `_next`, as core's own are `shortcut.*`.
+
+**Core keeps one element per key — the last registered — and clicks it whether or not it is
+visible**, so the hidden mode's button must not carry the key or the shortcut goes to a group the
+admin cannot see. `Neighbours::buttons()` therefore marks exactly one button each way as the
+`shortcut`, for the mode the visitor is in when the page renders, and the template emits the
+attribute only on that one; XF drops an attribute whose value is empty. The top and save-row copies
+both carry it and point at the same group, so which registers last does not matter.
+
+**Two limits follow, and both were accepted rather than fixed with JavaScript:**
+
+- toggling advanced mode in the browser moves the buttons at once but not the shortcut, which
+  follows the mode the page was rendered in until the next load;
+- core fires a shortcut while a checkbox or radio has focus, so a key pressed after changing one
+  leaves the page unsaved. That is also why the keys are not the arrow keys, which a focused radio
+  group uses to change its selection.
+
 ## The listener declares no secrets, and is not a dependency
 
 `Listener::adminApiRedaction()` answers `hampel_admin_api_redaction` with an empty entry. A forum

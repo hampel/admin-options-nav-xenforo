@@ -33,7 +33,10 @@ class Listener
 			return;
 		}
 
-		$reply->setParam('hampelAdminOptionsNav', Neighbours::buttons($groups, $group->group_id));
+		$admin = \XF::visitor()->Admin;
+		$advancedMode = $admin ? $admin->advanced : false;
+
+		$reply->setParam('hampelAdminOptionsNav', Neighbours::buttons($groups, $group->group_id, $advancedMode));
 	}
 
 	/**

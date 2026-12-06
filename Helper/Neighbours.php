@@ -12,12 +12,17 @@ class Neighbours
 	 * there is one button with no class; where they differ there is one per mode, carrying
 	 * acp--simple or acp--advanced so that core's CSS shows the right one.
 	 *
+	 * A keyboard shortcut can only be bound to one element, and core fires it whether or not that
+	 * element is visible, so exactly one button each way is marked as the shortcut: the one for the
+	 * mode the page is rendered in.
+	 *
 	 * @param iterable<OptionGroup> $groups - in display order, as findOptionGroupList() fetches them
 	 * @param string $currentId
+	 * @param bool $advancedMode - whether the visitor has advanced mode on
 	 *
-	 * @return array{prev: list<array{group: OptionGroup, class: string}>, next: list<array{group: OptionGroup, class: string}>}
+	 * @return array{prev: list<array{group: OptionGroup, class: string, shortcut: bool}>, next: list<array{group: OptionGroup, class: string, shortcut: bool}>}
 	 */
-	public static function buttons($groups, $currentId)
+	public static function buttons($groups, $currentId, $advancedMode = false)
 	{
 		$list = [];
 		foreach ($groups AS $group)
@@ -41,8 +46,8 @@ class Neighbours
 		}
 
 		return [
-			'prev' => self::forDirection($list, $index, -1),
-			'next' => self::forDirection($list, $index, 1),
+			'prev' => self::forDirection($list, $index, -1, $advancedMode),
+			'next' => self::forDirection($list, $index, 1, $advancedMode),
 		];
 	}
 
@@ -50,10 +55,11 @@ class Neighbours
 	 * @param list<OptionGroup> $list
 	 * @param int $index
 	 * @param int $step
+	 * @param bool $advancedMode
 	 *
-	 * @return list<array{group: OptionGroup, class: string}>
+	 * @return list<array{group: OptionGroup, class: string, shortcut: bool}>
 	 */
-	protected static function forDirection(array $list, $index, $step)
+	protected static function forDirection(array $list, $index, $step, $advancedMode)
 	{
 		$advanced = $list[$index + $step] ?? null;
 
@@ -69,17 +75,17 @@ class Neighbours
 
 		if ($simple === $advanced)
 		{
-			return $simple ? [['group' => $simple, 'class' => '']] : [];
+			return $simple ? [['group' => $simple, 'class' => '', 'shortcut' => true]] : [];
 		}
 
 		$buttons = [];
 		if ($simple)
 		{
-			$buttons[] = ['group' => $simple, 'class' => 'acp--simple'];
+			$buttons[] = ['group' => $simple, 'class' => 'acp--simple', 'shortcut' => !$advancedMode];
 		}
 		if ($advanced)
 		{
-			$buttons[] = ['group' => $advanced, 'class' => 'acp--advanced'];
+			$buttons[] = ['group' => $advanced, 'class' => 'acp--advanced', 'shortcut' => $advancedMode];
 		}
 
 		return $buttons;

@@ -1,0 +1,1 @@
+Previous option group: {title} (shortcut: {shortcut})

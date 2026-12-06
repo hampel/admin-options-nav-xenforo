@@ -1,12 +1,18 @@
 <xf:if is="$hampelAdminOptionsNav">
 	<xf:foreach loop="$hampelAdminOptionsNav.prev" value="$_navButton">
 		<xf:button href="{{ link('options/groups', $_navButton.group) }}" fa="fa-chevron-left" class="{$_navButton.class}"
-			title="{{ phrase('hampel_adminoptionsnav_previous_group_x', {'title': $_navButton.group.title}) }}"
-			data-xf-init="tooltip">{{ phrase('hampel_adminoptionsnav_previous') }}</xf:button>
+			title="{{ $_navButton.shortcut
+				? phrase('hampel_adminoptionsnav_previous_group_x_shortcut_y', {'title': $_navButton.group.title, 'shortcut': phrase('hampel_adminoptionsnav_shortcut_previous')})
+				: phrase('hampel_adminoptionsnav_previous_group_x', {'title': $_navButton.group.title}) }}"
+			data-xf-init="tooltip"
+			data-xf-key="{{ $_navButton.shortcut ? phrase('hampel_adminoptionsnav_shortcut_previous') : '' }}">{{ phrase('hampel_adminoptionsnav_previous') }}</xf:button>
 	</xf:foreach>
 	<xf:foreach loop="$hampelAdminOptionsNav.next" value="$_navButton">
 		<xf:button href="{{ link('options/groups', $_navButton.group) }}" fa="fa-chevron-right" class="{$_navButton.class}"
-			title="{{ phrase('hampel_adminoptionsnav_next_group_x', {'title': $_navButton.group.title}) }}"
-			data-xf-init="tooltip">{{ phrase('hampel_adminoptionsnav_next') }}</xf:button>
+			title="{{ $_navButton.shortcut
+				? phrase('hampel_adminoptionsnav_next_group_x_shortcut_y', {'title': $_navButton.group.title, 'shortcut': phrase('hampel_adminoptionsnav_shortcut_next')})
+				: phrase('hampel_adminoptionsnav_next_group_x', {'title': $_navButton.group.title}) }}"
+			data-xf-init="tooltip"
+			data-xf-key="{{ $_navButton.shortcut ? phrase('hampel_adminoptionsnav_shortcut_next') : '' }}">{{ phrase('hampel_adminoptionsnav_next') }}</xf:button>
 	</xf:foreach>
 </xf:if>

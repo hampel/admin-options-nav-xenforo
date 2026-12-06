@@ -29,6 +29,21 @@ The first group has no Previous button and the last has no Next.
 **Moving to another group does not save the one you are on.** Save first if you have changed
 anything.
 
+## Keyboard shortcuts
+
+| key | goes to |
+|---|---|
+| `[` | the previous option group |
+| `]` | the next option group |
+
+They use XenForo's own keyboard shortcut handling, so they do nothing while you are typing in a
+text box or a drop-down has focus. They still work after you have ticked a checkbox or picked a
+radio button, so **save before pressing one if you have changed anything**. The buttons' tooltips
+show the keys.
+
+The keys are the phrases `hampel_adminoptionsnav_shortcut_previous` and
+`hampel_adminoptionsnav_shortcut_next`, and can be changed per language.
+
 ## Configuration
 
 None. There are no options; once installed, the buttons appear.
