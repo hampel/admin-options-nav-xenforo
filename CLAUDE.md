@@ -41,10 +41,16 @@ therefore repeated in each group.
 **Next's arrow comes after its text, as in core's own page navigation** ("◂ Prev", "Next ▸"),
 which Simon chose on 2026-12-06. Core styles a button's icon only as its first child, with the gap
 after it, so the Next button keeps `fa=` and the icon where core renders it, and
-`hampel_adminoptionsnav.less` floats it to the end and moves the 6px gap to its other side, through
-the `hampelAdminOptionsNav-next` class. That keeps core's icon size and vertical alignment, which
-differ between 2.2's font icons and 2.3's SVGs. XF's CSS renderer flips left and right for a
-right-to-left language, so the arrow still lands at the end of the text there.
+`hampel_adminoptionsnav.less` moves it to the end with flex `order` and moves the 6px gap to its
+other side, through the `hampelAdminOptionsNav-next` class. That keeps core's icon size and
+vertical alignment, which differ between 2.2's font icons and 2.3's SVGs.
+
+**It is `order`, not `float`, because a button is `inline-flex` on 2.2 and 2.3 alike**, and a float
+is ignored on a flex item. The first version floated the icon, which compiled, passed every test
+and did nothing on screen; Simon saw the icon still leading on 2026-12-06. No test here renders
+layout, so a CSS change is checked against the compiled core CSS it has to work with, not only
+against its own output. `order` follows the text direction, so the arrow lands at the end of the
+text in a right-to-left language too, and XF's CSS renderer flips the margins to match.
 
 **The chevrons are chosen by `$xf.isRtl`, not mirrored**, as core's page navigation picks its caret
 per direction and core's own templates pick `fa-arrow-left` or `fa-arrow-right` the same way: in a

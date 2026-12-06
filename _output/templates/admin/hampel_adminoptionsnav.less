@@ -1,11 +1,13 @@
 // Core styles a button's icon only as its first child, with the gap after it. The next button keeps
-// the icon where core renders it, floats it to the end of the button and moves the gap to its other
-// side, so the arrow follows the text. XF flips left and right for a right-to-left language.
+// the icon where core renders it, moves it to the end of the button and moves the gap to its other
+// side, so the arrow follows the text. A button is an inline-flex box on 2.2 and 2.3, so the move is
+// flex order - a float is ignored on a flex item - and order follows the text direction in a
+// right-to-left language, where XF flips the margins to match.
 .button.button--icon.hampelAdminOptionsNav-next
 {
 	> .fa--xf
 	{
-		float: right;
+		order: 1;
 	}
 
 	> .fa--xf:before,
