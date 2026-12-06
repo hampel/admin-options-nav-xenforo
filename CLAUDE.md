@@ -38,6 +38,15 @@ Core rounds a group's outer corners by `:first-child` and `:last-child`, which a
 occupies, so a mode's group must contain only its own buttons. A neighbour both modes share is
 therefore repeated in each group.
 
+**Next's arrow comes after its text, as in core's own page navigation** ("◂ Prev", "Next ▸"),
+which Simon chose on 2026-12-06. Core styles a button's icon only as its first child, with the gap
+after it, so the Next button keeps `fa=` and the icon where core renders it, and
+`hampel_adminoptionsnav.less` floats it to the end and moves the 6px gap to its other side, through
+the `hampelAdminOptionsNav-next` class. That keeps core's icon size and vertical alignment, which
+differ between 2.2's font icons and 2.3's SVGs. XF's CSS renderer flips left and right for a
+right-to-left language, so the arrow still lands at the end of the text there; the chevrons
+themselves do not flip, unlike core's page navigation, which picks its caret per direction.
+
 ## The listener is registered twice, and that is deliberate
 
 **A code event hint is matched against the controller's root class name literally**
@@ -72,7 +81,7 @@ bottom of the window on a long page, so the buttons are always visible. `<xf:sub
 
 **They float right because core lays that row out as a block, not flexbox.** The `<xf:html>` wraps
 them in `div.hampelAdminOptionsNav-end` — a `div`, because it holds the `buttonGroup` `div` — and
-`hampel_adminoptionsnav.less`, pulled in with `<xf:css>` only when there are buttons, floats it.
+`hampel_adminoptionsnav.less`, pulled in with `<xf:css>` by the buttons template, floats it.
 Below `@xf-formResponsive` core centres the Save button, so the wrapper becomes an unfloated
 `inline-block` there and centres beside it. The top buttons are not wrapped and are unaffected.
 

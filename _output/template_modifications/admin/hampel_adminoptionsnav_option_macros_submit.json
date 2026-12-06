@@ -5,5 +5,5 @@
     "enabled": true,
     "action": "preg_replace",
     "find": "/(<\\/xf:foreach>\\s*<\\/div>\\s*)<xf:submitrow sticky=\"true\" icon=\"save\" \\/>/",
-    "replace": "$1<xf:submitrow sticky=\"true\" icon=\"save\">\n\t\t\t\t\t<xf:html><xf:if is=\"$hampelAdminOptionsNav\"><xf:css src=\"hampel_adminoptionsnav.less\" /><div class=\"hampelAdminOptionsNav-end\"><xf:include template=\"hampel_adminoptionsnav_buttons\" /></div></xf:if></xf:html>\n\t\t\t\t</xf:submitrow>"
+    "replace": "$1<xf:submitrow sticky=\"true\" icon=\"save\">\n\t\t\t\t\t<xf:html><xf:if is=\"$hampelAdminOptionsNav\"><div class=\"hampelAdminOptionsNav-end\"><xf:include template=\"hampel_adminoptionsnav_buttons\" /></div></xf:if></xf:html>\n\t\t\t\t</xf:submitrow>"
 }

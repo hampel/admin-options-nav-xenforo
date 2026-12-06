@@ -46,6 +46,14 @@ class OptionGroupNavigationTest extends TestCase
 			$this->assertStringContainsString('button--link', $button);
 		}
 
+		// the next buttons carry the class the add-on's CSS uses to put the arrow after the text, and
+		// the page loads that CSS
+		$this->assertSame(2, $this->countButtons($buttons, $next, 'hampelAdminOptionsNav-next'));
+		$this->assertSame(0, $this->countButtons($buttons, $previous, 'hampelAdminOptionsNav-next'));
+		$includedCss = $this->app()->templater()->getIncludedCss();
+		$this->assertIsArray($includedCss);
+		$this->assertContains('admin:hampel_adminoptionsnav.less', $includedCss);
+
 		// one shortcut each way, on the top copy and the save-row copy, leading where simple mode goes
 		$this->assertSame(2, substr_count($html, 'data-xf-key="['));
 		$this->assertSame(2, substr_count($html, 'data-xf-key="]'));
