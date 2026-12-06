@@ -1,9 +1,0 @@
-{
-    "template": "option_list",
-    "description": "Previous and next buttons below the options form",
-    "execution_order": 10,
-    "enabled": true,
-    "action": "preg_replace",
-    "find": "/\\z/",
-    "replace": "$0\n\n<div class=\"block-outer block-outer--after\">\n\t<div class=\"block-outer-opposite\">\n\t\t<xf:include template=\"hampel_adminoptionsnav_buttons\" />\n\t</div>\n</div>"
-}

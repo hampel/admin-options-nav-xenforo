@@ -1,0 +1,9 @@
+{
+    "template": "option_macros",
+    "description": "Previous and next buttons beside the save button of the options form",
+    "execution_order": 10,
+    "enabled": true,
+    "action": "preg_replace",
+    "find": "/(<\\/xf:foreach>\\s*<\\/div>\\s*)<xf:submitrow sticky=\"true\" icon=\"save\" \\/>/",
+    "replace": "$1<xf:submitrow sticky=\"true\" icon=\"save\">\n\t\t\t\t\t<xf:html><xf:include template=\"hampel_adminoptionsnav_buttons\" /></xf:html>\n\t\t\t\t</xf:submitrow>"
+}

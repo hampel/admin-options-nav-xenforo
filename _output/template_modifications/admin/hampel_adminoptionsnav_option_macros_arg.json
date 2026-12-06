@@ -1,0 +1,9 @@
+{
+    "template": "option_macros",
+    "description": "Declares the previous and next groups as an argument of the options form macro",
+    "execution_order": 10,
+    "enabled": true,
+    "action": "preg_replace",
+    "find": "/(<xf:macro (?:id|name)=\"option_form_block\")/",
+    "replace": "$1 arg-hampelAdminOptionsNav=\"\""
+}

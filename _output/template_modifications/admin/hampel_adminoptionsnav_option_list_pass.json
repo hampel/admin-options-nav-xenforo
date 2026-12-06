@@ -1,0 +1,9 @@
+{
+    "template": "option_list",
+    "description": "Passes the previous and next groups to the options form macro",
+    "execution_order": 10,
+    "enabled": true,
+    "action": "str_replace",
+    "find": "arg-forceShowAdvanced=\"{{ false }}\"",
+    "replace": "$0 arg-hampelAdminOptionsNav=\"{$hampelAdminOptionsNav}\""
+}

@@ -7,7 +7,7 @@ use XF\Entity\OptionGroup;
 
 /**
  * The option group page reached through XenForo's own dispatcher, so these fail if the listener stops
- * firing for the option controller, or if either template modification stops applying.
+ * firing for the option controller, or if any template modification stops applying.
  *
  * The forum's real groups are used. The expected neighbours are read straight from the list core
  * fetches, not from the add-on's helper.
@@ -30,10 +30,16 @@ class OptionGroupNavigationTest extends TestCase
 
 		$html = $this->renderReplyPage($reply);
 
-		// each neighbour is a button twice: once beside the page actions, once below the form; the
-		// group menu in the page heading links every group too, but not as a button
+		// each neighbour is a button twice: once beside the page actions, once in the sticky save
+		// row; the group menu in the page heading links every group too, but not as a button
 		$this->assertSame(2, substr_count($html, $this->buttonHref($previous)));
 		$this->assertSame(2, substr_count($html, $this->buttonHref($next)));
+
+		$saveRow = preg_match('#<div class="formSubmitRow-controls">(.*?)</div>#s', $html, $match)
+			? $match[1]
+			: '';
+		$this->assertStringContainsString($this->buttonHref($previous), $saveRow);
+		$this->assertStringContainsString($this->buttonHref($next), $saveRow);
 		$this->assertSee($html, \XF::phrase('hampel_adminoptionsnav_previous')->render());
 		$this->assertSee($html, \XF::phrase('hampel_adminoptionsnav_next')->render());
 		$this->assertNoTemplateErrors();
@@ -51,6 +57,26 @@ class OptionGroupNavigationTest extends TestCase
 		$html = $this->renderReplyPage($reply);
 
 		$this->assertDontSee($html, 'fa-chevron-left');
+		$this->assertNoTemplateErrors();
+	}
+
+	/**
+	 * The macro the save row lives in is shared with other admin pages, which show a few options
+	 * above their own list and do not pass the argument the add-on declares.
+	 */
+	public function test_another_page_using_the_options_macro_has_no_buttons(): void
+	{
+		$this->fakesErrors();
+
+		$this->actingAsAdministrator(['notice' => true]);
+		$reply = $this->dispatch('notices/', 'admin');
+
+		$this->assertReplyIsView($reply);
+		$html = $this->renderReplyPage($reply);
+
+		$this->assertSee($html, 'formSubmitRow-controls', false, 'the page shows the options form');
+		$this->assertDontSee($html, 'fa-chevron-left');
+		$this->assertDontSee($html, 'fa-chevron-right');
 		$this->assertNoTemplateErrors();
 	}
 

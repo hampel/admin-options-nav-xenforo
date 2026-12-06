@@ -6,7 +6,7 @@ Admin Options Navigation is a XenForo add-on (`Hampel/AdminOptionsNav`) that add
 buttons to each option group page in the admin control panel. The repository root is the add-on
 directory, `src/addons/Hampel/AdminOptionsNav/` inside a XenForo install. There are no runtime
 Composer dependencies, no options and no schema: **the add-on is one listener, one helper, one
-template and two template modifications.**
+template and four template modifications.**
 
 ## The neighbours are worked out in PHP, after core has built the page
 
@@ -33,14 +33,30 @@ the one page whichever does. Drop the 2.2 registration only alongside a raised X
 
 ## The template modifications
 
-| key | find | places the buttons |
+| key | template | does |
 |---|---|---|
-| `hampel_adminoptionsnav_option_list_top` | `</xf:trim></xf:pageaction>` | after core's page actions |
-| `hampel_adminoptionsnav_option_list_bottom` | `/\z/` (regex) | in a `block-outer` after the form |
+| `hampel_adminoptionsnav_option_list_top` | `option_list` | includes the buttons after core's page actions |
+| `hampel_adminoptionsnav_option_list_pass` | `option_list` | passes `hampelAdminOptionsNav` to the `option_form_block` macro |
+| `hampel_adminoptionsnav_option_macros_arg` | `option_macros` | declares that argument on the macro, defaulting to empty |
+| `hampel_adminoptionsnav_option_macros_submit` | `option_macros` | adds the buttons to the macro's sticky save row as `<xf:html>` |
 
-Both include `hampel_adminoptionsnav_buttons`, which renders nothing without the listener's param.
-The find string is identical in the 2.2 and 2.3 `option_list` templates; the macro call below it is
-not, which is why the bottom one anchors on the end of the template instead.
+All of them render `hampel_adminoptionsnav_buttons`, which renders nothing without the listener's
+param.
+
+**The bottom buttons go into the save row because that row is sticky** — it stays pinned to the
+bottom of the window on a long page, so the buttons are always visible. `<xf:submitrow>` takes an
+`<xf:html>` child and renders it after the submit button, in `formSubmitRow-controls`, on 2.2 and
+2.3 alike.
+
+**A macro sees only its arguments, not the calling template's params**, which is why the param is
+passed and declared rather than read. The macro is shared with other admin pages — notices,
+trophies, advertising and others show a few options above their own list — and those pass no
+argument, so they get the empty default and no buttons. A feature test covers the notices page.
+
+The `option_macros` finds are regexes because the two versions differ: the macro tag says
+`name="option_form_block"` on 2.2 and `id=` on 2.3, and the template has two sticky save rows. The
+submit pattern requires `</xf:foreach>` then `</div>` before the row, which only
+`option_form_block`'s has; `option_form`'s follows the `</xf:foreach>` directly.
 
 ## The listener declares no secrets, and is not a dependency
 
@@ -82,5 +98,5 @@ vendor/bin/phpstan analyse -c phpstan.floor.neon  # syntax at the PHP floor
 ```
 
 The feature tests dispatch `options/groups/<id>/` as an administrator and render the whole page, so
-they fail if the listener stops firing or either template modification stops applying. They use
-the forum's real option groups and need at least three.
+they fail if the listener stops firing or any template modification stops applying. They use the
+forum's real option groups and need at least three.
