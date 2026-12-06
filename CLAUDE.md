@@ -67,8 +67,9 @@ submit pattern requires `</xf:foreach>` then `</div>` before the row, which only
 ## Keyboard shortcuts use core's `data-xf-key`, on one button each way
 
 `[` and `]` are `data-xf-key` attributes on the buttons, so there is no JavaScript of our own:
-core's `XF.KeyboardShortcuts` registers them on page activation on 2.2 and 2.3 alike. The keys are the
-phrases `hampel_adminoptionsnav_shortcut_previous` and `_next`, as core's own are `shortcut.*`.
+core's `XF.KeyboardShortcuts` registers them on page activation on 2.2 and 2.3 alike. The keys are
+the phrases `hampel_adminoptionsnav_shortcut_previous` and `_next`, as core's own are
+`shortcut.*`.
 
 **Core keeps one element per key — the last registered — and clicks it whether or not it is
 visible**, so the hidden mode's button must not carry the key or the shortcut goes to a group the
