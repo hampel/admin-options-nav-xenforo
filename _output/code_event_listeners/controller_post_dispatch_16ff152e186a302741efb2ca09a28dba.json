@@ -1,0 +1,9 @@
+{
+    "event_id": "controller_post_dispatch",
+    "execute_order": 10,
+    "callback_class": "Hampel\\AdminOptionsNav\\Listener",
+    "callback_method": "optionControllerPostDispatch",
+    "active": true,
+    "hint": "XF\\Admin\\Controller\\Option",
+    "description": "Previous and next option groups (XF 2.2 class name)"
+}

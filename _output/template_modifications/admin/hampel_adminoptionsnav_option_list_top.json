@@ -1,0 +1,9 @@
+{
+    "template": "option_list",
+    "description": "Previous and next buttons beside the page actions",
+    "execution_order": 10,
+    "enabled": true,
+    "action": "str_replace",
+    "find": "</xf:trim></xf:pageaction>",
+    "replace": "<xf:include template=\"hampel_adminoptionsnav_buttons\" />\n$0"
+}

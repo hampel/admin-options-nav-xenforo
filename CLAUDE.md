@@ -1,0 +1,86 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Admin Options Navigation is a XenForo add-on (`Hampel/AdminOptionsNav`) that adds Previous and Next
+buttons to each option group page in the admin control panel. The repository root is the add-on
+directory, `src/addons/Hampel/AdminOptionsNav/` inside a XenForo install. There are no runtime
+Composer dependencies, no options and no schema: **the add-on is one listener, one helper, one
+template and two template modifications.**
+
+## The neighbours are worked out in PHP, after core has built the page
+
+Core's `actionGroup()` already passes `groups` — `findOptionGroupList()`, in display order, with
+debug-only and disabled-add-on groups filtered as the group menu filters them — so the add-on adds
+nothing to the query. `Listener::optionControllerPostDispatch()` answers `controller_post_dispatch`,
+and for a `View` reply on the `option_list` template sets `hampelAdminOptionsNav` from
+`Helper\Neighbours::buttons()`. Anything else passes through.
+
+**Both the simple-mode and the advanced-mode answer are computed, because the mode is switched in
+the browser without a reload.** Core hides advanced groups with the `acp--advanced` class and shows
+simple-only content with `acp--simple`; `buttons()` returns one unclassed button where the two
+modes agree and one of each class where they differ, so core's CSS picks the right one. Do not
+replace this with a server-side check of `$xf.visitor.Admin.advanced` — that is only true at render
+time.
+
+## The listener is registered twice, and that is deliberate
+
+**A code event hint is matched against the controller's root class name literally**
+(`XF\Extension::fire()`), and XF 2.3 renamed the controller from `XF\Admin\Controller\Option` to
+`OptionController` without mapping hints. So there is one registration per name; on any one
+version, only one of them can fire. The `option_list` template test inside the callback keeps it to
+the one page whichever does. Drop the 2.2 registration only alongside a raised XF 2.3 floor.
+
+## The template modifications
+
+| key | find | places the buttons |
+|---|---|---|
+| `hampel_adminoptionsnav_option_list_top` | `</xf:trim></xf:pageaction>` | after core's page actions |
+| `hampel_adminoptionsnav_option_list_bottom` | `/\z/` (regex) | in a `block-outer` after the form |
+
+Both include `hampel_adminoptionsnav_buttons`, which renders nothing without the listener's param.
+The find string is identical in the 2.2 and 2.3 `option_list` templates; the macro call below it is
+not, which is why the bottom one anchors on the end of the template instead.
+
+## The listener declares no secrets, and is not a dependency
+
+`Listener::adminApiRedaction()` answers `hampel_admin_api_redaction` with an empty entry. A forum
+without the Admin API add-on never fires the event, so nothing goes in `require`. If the add-on
+ever gains an option or reads a `config.php` key, update the entry in the same commit.
+
+## `_output/` metadata is in the NDJSON format
+
+The artifacts were scaffolded on XF 2.3.13, whose `xf-make:*` writes `_metadata.jsonl` rather than
+the legacy `_metadata.json` the older add-ons carry. `xf-dev:metadata-migrate` converts between the
+two. Releases are unaffected: they ship `_data/*.xml`.
+
+## Commands
+
+Run from the XenForo install root; `cmd.php` resolves the install from its own location, so a path
+to it works from this directory too.
+
+```bash
+php cmd.php xf-dev:import --addon=Hampel/AdminOptionsNav       # after hand-editing _output/
+php cmd.php xf-dev:lint-templates --addon=Hampel/AdminOptionsNav
+php cmd.php xf-addon:export Hampel/AdminOptionsNav             # DB -> _output/, this add-on only
+php cmd.php xf-addon:build-release Hampel/AdminOptionsNav      # release zip into _releases/
+```
+
+**Never run `xf-dev:export`** — its `--addon` defaults to every add-on on the install, and it
+overwrites `_output/` from the database. `xf-addon:export` above is the scoped equivalent.
+
+## Tests
+
+`composer.json` is dev-only; `vendor/` never ships, and `build.json` strips the test and analysis
+files from the release.
+
+```bash
+composer install
+vendor/bin/phpunit                                # unit: neighbour logic; feature: the real page
+vendor/bin/phpstan analyse                        # level max
+vendor/bin/phpstan analyse -c phpstan.floor.neon  # syntax at the PHP floor
+```
+
+The feature tests dispatch `options/groups/<id>/` as an administrator and render the whole page, so
+they fail if the listener stops firing or either template modification stops applying. They use
+the forum's real option groups and need at least three.
