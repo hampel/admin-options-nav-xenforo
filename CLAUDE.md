@@ -5,8 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Admin Options Navigation is a XenForo add-on (`Hampel/AdminOptionsNav`) that adds Previous and Next
 buttons to each option group page in the admin control panel. The repository root is the add-on
 directory, `src/addons/Hampel/AdminOptionsNav/` inside a XenForo install. There are no runtime
-Composer dependencies, no options and no schema: **the add-on is one listener, one helper, one
-template and four template modifications.**
+Composer dependencies, no options and no schema: **the add-on is one listener, one helper, two
+templates and four template modifications.**
 
 ## The neighbours are worked out in PHP, after core has built the page
 
@@ -38,7 +38,7 @@ the one page whichever does. Drop the 2.2 registration only alongside a raised X
 | `hampel_adminoptionsnav_option_list_top` | `option_list` | includes the buttons after core's page actions |
 | `hampel_adminoptionsnav_option_list_pass` | `option_list` | passes `hampelAdminOptionsNav` to the `option_form_block` macro |
 | `hampel_adminoptionsnav_option_macros_arg` | `option_macros` | declares that argument on the macro, defaulting to empty |
-| `hampel_adminoptionsnav_option_macros_submit` | `option_macros` | adds the buttons to the macro's sticky save row as `<xf:html>` |
+| `hampel_adminoptionsnav_option_macros_submit` | `option_macros` | adds the buttons to the macro's sticky save row as `<xf:html>`, in a span the add-on's CSS floats right |
 
 All of them render `hampel_adminoptionsnav_buttons`, which renders nothing without the listener's
 param.
@@ -47,6 +47,12 @@ param.
 bottom of the window on a long page, so the buttons are always visible. `<xf:submitrow>` takes an
 `<xf:html>` child and renders it after the submit button, in `formSubmitRow-controls`, on 2.2 and
 2.3 alike.
+
+**They float right because core lays that row out as a block, not flexbox.** The `<xf:html>` wraps
+them in `span.hampelAdminOptionsNav-end`, and `hampel_adminoptionsnav.less` — pulled in with
+`<xf:css>` only when there are buttons — floats it. Below `@xf-formResponsive` core centres the
+Save button, so the float is dropped there and the buttons centre with it. The top buttons are not
+wrapped and are unaffected.
 
 **A macro sees only its arguments, not the calling template's params**, which is why the param is
 passed and declared rather than read. The macro is shared with other admin pages — notices,

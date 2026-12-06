@@ -40,6 +40,10 @@ class OptionGroupNavigationTest extends TestCase
 			: '';
 		$this->assertStringContainsString($this->buttonHref($previous), $saveRow);
 		$this->assertStringContainsString($this->buttonHref($next), $saveRow);
+
+		// in the save row they sit in the wrapper the add-on's CSS floats to the right
+		$this->assertSame(1, substr_count($html, 'class="hampelAdminOptionsNav-end"'));
+		$this->assertStringContainsString('class="hampelAdminOptionsNav-end"', $saveRow);
 		$this->assertSee($html, \XF::phrase('hampel_adminoptionsnav_previous')->render());
 		$this->assertSee($html, \XF::phrase('hampel_adminoptionsnav_next')->render());
 		$this->assertNoTemplateErrors();
@@ -77,6 +81,7 @@ class OptionGroupNavigationTest extends TestCase
 		$this->assertSee($html, 'formSubmitRow-controls', false, 'the page shows the options form');
 		$this->assertDontSee($html, 'fa-chevron-left');
 		$this->assertDontSee($html, 'fa-chevron-right');
+		$this->assertDontSee($html, 'hampelAdminOptionsNav-end');
 		$this->assertNoTemplateErrors();
 	}
 

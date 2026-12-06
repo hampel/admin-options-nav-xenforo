@@ -4,8 +4,8 @@ A XenForo add-on that puts **Previous** and **Next** buttons on every option gro
 control panel, so an administrator can step through all of the options in order without going back
 to the list of groups each time.
 
-The buttons appear twice: beside the page's own actions at the top, and beside the Save button at
-the bottom. On a long group the Save bar stays pinned to the bottom of the window as you scroll, so
+The buttons appear twice: beside the page's own actions at the top, and at the right-hand end of
+the Save bar at the bottom. On a long group the Save bar stays pinned to the bottom of the window as you scroll, so
 the buttons are always in reach. Hovering a button names the group it leads to.
 
 By [Simon Hampel](https://xenforo.com/community/members/sim.4264/).
