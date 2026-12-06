@@ -44,8 +44,12 @@ after it, so the Next button keeps `fa=` and the icon where core renders it, and
 `hampel_adminoptionsnav.less` floats it to the end and moves the 6px gap to its other side, through
 the `hampelAdminOptionsNav-next` class. That keeps core's icon size and vertical alignment, which
 differ between 2.2's font icons and 2.3's SVGs. XF's CSS renderer flips left and right for a
-right-to-left language, so the arrow still lands at the end of the text there; the chevrons
-themselves do not flip, unlike core's page navigation, which picks its caret per direction.
+right-to-left language, so the arrow still lands at the end of the text there.
+
+**The chevrons are chosen by `$xf.isRtl`, not mirrored**, as core's page navigation picks its caret
+per direction and core's own templates pick `fa-arrow-left` or `fa-arrow-right` the same way: in a
+right-to-left language Previous points right and Next left. `$xf.isRtl` is global template data on
+2.2 and 2.3 alike.
 
 ## The listener is registered twice, and that is deliberate
 

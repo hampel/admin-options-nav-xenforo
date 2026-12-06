@@ -113,6 +113,33 @@ class OptionGroupNavigationTest extends TestCase
 	}
 
 	/**
+	 * Core's page navigation picks its carets by text direction rather than mirroring them, and so
+	 * does the buttons template: in a right-to-left language Previous points right and Next left.
+	 */
+	public function test_the_chevrons_point_the_other_way_in_a_right_to_left_language(): void
+	{
+		$this->fakesErrors();
+		$groups = $this->groupList();
+		$this->assertGreaterThan(2, count($groups), 'needs at least three option groups');
+		[$first, $third] = [$groups[0], $groups[2]];
+
+		$expected = [false => ['fa-chevron-left', 'fa-chevron-right'], true => ['fa-chevron-right', 'fa-chevron-left']];
+		foreach ($expected AS $isRtl => [$previousIcon, $nextIcon])
+		{
+			$html = $this->renderTemplate('admin:hampel_adminoptionsnav_buttons', [
+				'hampelAdminOptionsNav' => [['class' => '', 'shortcut' => true, 'prev' => $first, 'next' => $third]],
+				'xf' => ['isRtl' => (bool) $isRtl],
+			]);
+
+			$this->assertCount(2, $this->navButtons($html));
+			$this->assertSame(1, preg_match_all($this->iconPattern($first, $previousIcon), $html));
+			$this->assertSame(1, preg_match_all($this->iconPattern($third, $nextIcon), $html));
+		}
+
+		$this->assertNoTemplateErrors();
+	}
+
+	/**
 	 * @return list<OptionGroup>
 	 */
 	private function groupList(): array
@@ -182,6 +209,14 @@ class OptionGroupNavigationTest extends TestCase
 		$this->assertIsInt($end);
 
 		return substr($html, $start, $end - $start);
+	}
+
+	/**
+	 * A link to the group whose own icon, its first child, is the one named.
+	 */
+	private function iconPattern(OptionGroup $group, string $icon): string
+	{
+		return '#href="' . preg_quote($this->href($group), '#') . '"[^>]*><i class="[^"]*\\b' . $icon . '\\b#';
 	}
 
 	private function href(OptionGroup $group): string
