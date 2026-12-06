@@ -58,9 +58,19 @@ class OptionGroupNavigationTest extends TestCase
 			));
 		}
 
+		// the top buttons put their tooltip below them, where the sticky admin header cannot cover it;
+		// the save row's keep core's default of above
+		foreach ([$previous, $next] AS $neighbour)
+		{
+			$this->assertSame(1, preg_match_all(
+				'#<a [^>]*href="' . preg_quote($this->href($neighbour), '#') . '"[^>]*data-placement="bottom"#', $html
+			));
+		}
+
 		// in the save row they sit in the wrapper the add-on's CSS floats to the right
 		$this->assertSame(1, substr_count($html, 'class="hampelAdminOptionsNav-end"'));
 		$this->assertStringContainsString('class="hampelAdminOptionsNav-end"', $saveRow);
+		$this->assertStringNotContainsString('data-placement', $saveRow);
 		$this->assertSee($html, \XF::phrase('hampel_adminoptionsnav_previous')->render());
 		$this->assertSee($html, \XF::phrase('hampel_adminoptionsnav_next')->render());
 		$this->assertNoTemplateErrors();

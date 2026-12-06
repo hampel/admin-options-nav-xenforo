@@ -5,5 +5,5 @@
     "enabled": true,
     "action": "str_replace",
     "find": "</xf:trim></xf:pageaction>",
-    "replace": "<xf:include template=\"hampel_adminoptionsnav_buttons\" />\n$0"
+    "replace": "<xf:set var=\"$hampelAdminOptionsNavPlacement\" value=\"bottom\" />\n<xf:include template=\"hampel_adminoptionsnav_buttons\" />\n$0"
 }

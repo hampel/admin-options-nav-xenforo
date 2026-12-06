@@ -35,13 +35,20 @@ the one page whichever does. Drop the 2.2 registration only alongside a raised X
 
 | key | template | does |
 |---|---|---|
-| `hampel_adminoptionsnav_option_list_top` | `option_list` | includes the buttons after core's page actions |
+| `hampel_adminoptionsnav_option_list_top` | `option_list` | includes the buttons after core's page actions, with their tooltips placed below |
 | `hampel_adminoptionsnav_option_list_pass` | `option_list` | passes `hampelAdminOptionsNav` to the `option_form_block` macro |
 | `hampel_adminoptionsnav_option_macros_arg` | `option_macros` | declares that argument on the macro, defaulting to empty |
 | `hampel_adminoptionsnav_option_macros_submit` | `option_macros` | adds the buttons to the macro's sticky save row as `<xf:html>`, in a span the add-on's CSS floats right |
 
 All of them render `hampel_adminoptionsnav_buttons`, which renders nothing without the listener's
 param.
+
+**The top buttons' tooltips open below, because core's sticky admin header covers one that opens
+above.** Core's tooltip flips only when it would leave the viewport, and the header is inside it.
+The top modification sets `$hampelAdminOptionsNavPlacement` to `bottom` before the include, and the
+template passes it as `data-placement`, a tooltip option on 2.2 and 2.3 alike. The save row's
+include is inside the macro, which cannot see that variable, so its attribute is empty, XF drops
+it, and those tooltips keep core's default of above.
 
 **The bottom buttons go into the save row because that row is sticky** — it stays pinned to the
 bottom of the window on a long page, so the buttons are always visible. `<xf:submitrow>` takes an
